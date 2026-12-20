@@ -6,3 +6,6 @@
 
 *.csv
 functions/node_modules/
+
+# Credential and key backups: never commit
+*-backup-*.json

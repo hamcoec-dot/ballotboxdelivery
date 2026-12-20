@@ -8,6 +8,10 @@ conflicts with one of them, ask before acting.
 This repository is public. Do not add private details, account names,
 credentials, keys or backups to it.
 
+- Never commit credential, key or backup files (for example
+  `apikey-backup-*.json`), even if they sit in your local copy.
+- Stage files by name. Never use `git add -A` or `git add .`.
+
 ## Live data: never clear, reset or delete
 
 - Real election data is live in the app's Firestore database and Storage.
@@ -29,6 +33,9 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
 - **Reviewer** reviews and tests only. A Reviewer never writes, commits or
   pushes code.
 - **Planner** plans only. No code.
+- Every new thread is reminded of its role when it starts.
+- Reviewer and Planner threads run on Opus 5.5. If one is stuck on a hard
+  problem, it says so, so Nate can switch it to Fable 5.2 for a while.
 
 ## Review before anything ships
 
@@ -72,13 +79,17 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
   or tell Nate immediately so he can. Do not let work sit idle.
 - Before going idle, every project session asks the coordinator for new work.
 - Builder, Reviewer and Planner threads are never closed unless Nate says so.
+- Watch for strays: retired threads still working, duplicate work, or a
+  session working outside its role. The coordinator stops them right away
+  and confirms they stopped. A local session that notices one stops its own
+  stray work and tells Nate.
 
 ## Files and Google Drive
 
 - Project files are not kept in Google Drive. They live under `C:\Projects`
-  on Nate's computer. The one exception: Google Drive for Desktop backs up
-  all of `C:\Projects` to the work Drive. That backup stays; do not stop it
-  or delete it.
+  on Nate's computer. The one exception: Google Drive for Desktop keeps a
+  backup copy of that folder in Drive. That backup stays; do not stop it or
+  delete it.
 - Any other project files found only in Google Drive are moved under
   `C:\Projects` (after verifying the copy), then removed from Drive with the
   Reviewer's review and Nate's OK.
@@ -93,4 +104,6 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
   checks them.
 - Bump `CACHE_NAME` in `sw.js` whenever a cached frontend file changes.
 - Election CSV files are never committed (`*.csv` is git-ignored).
-- Backend tests: `cd functions && npm test`.
+- Backend tests: `cd functions && npm ci && npm test`.
+- To run the app locally, use the Firebase emulators as described in
+  `README.md` (the "Local emulators" steps), never the live project.
