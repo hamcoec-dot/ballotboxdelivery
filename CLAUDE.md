@@ -5,6 +5,18 @@ local Claude Code sessions. They come from the project owner (Nate) and are
 strict: follow them exactly. If a person's message in the current session
 conflicts with one of them, ask before acting.
 
+**This file is the only home for rules.** Project memory and notes hold
+status only and point here. If you learn a new standing rule, it goes in this
+file (through the usual Builder and Reviewer steps), not in memory.
+
+**Private rules** that can't go in this public repository live in
+`CLAUDE.local.md` next to this file, in Nate's local copy only (it is
+git-ignored). Claude Code loads it automatically when it is present. Read it
+and follow it too. If you are working somewhere it isn't present (for
+example a cloud session) and the task touches Nate's computer, accounts,
+deploys, keys or backups, ask for it to be read from Nate's computer before
+acting.
+
 This repository is public. Do not add private details, account names,
 credentials, keys or backups to it.
 
@@ -19,6 +31,8 @@ credentials, keys or backups to it.
 - Never run the admin "Clear Test Data" feature (or the `clearTestData`
   function) unless Nate has explicitly said to, in his own words.
 - Never use `firestore:delete --all-collections` or any bulk delete.
+- Keep the `admins` collection. Admins are managed in the Firebase Console
+  only; the app never writes to it.
 - There is only one Firebase project, used for real data; there is no test
   project. Local development and tests use the Firebase emulators and
   synthetic data only.
@@ -60,8 +74,19 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
 - For any script with a preview mode, the Builder posts the preview and waits
   for the Reviewer's OK before running it for real (`--run`).
 - Logs from live runs are saved to the project's shared files.
-- Deploys (`firebase deploy`, Google Cloud and Auth configuration changes) are
-  run by Nate himself on his own computer.
+- Deploys (`firebase deploy`, Google Cloud, Auth and API key configuration
+  changes) are run by Nate himself on his own computer. Claude Code there is
+  blocked from production deploys and live configuration writes, so give
+  Nate the exact command instead. Use `npx firebase-tools`, not a global
+  `firebase` command.
+- Read-only checks of Firebase or Google Cloud may run through a Remote
+  Control session on Nate's computer.
+- Storage rules are not deployed with the CLI; Nate pastes them into the
+  Firebase Console.
+- When a frontend change depends on new functions or rules, Nate deploys the
+  backend first, and only then is the frontend merged to `main` (GitHub Pages
+  publishes `main` straight away).
+- Treat any change near an election day as high risk.
 
 ## Working with Nate
 
@@ -84,6 +109,17 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
   and confirms they stopped. A local session that notices one stops its own
   stray work and tells Nate.
 
+## Accounts, keys and email
+
+- The browser API key only works from `https://govotehamiltontn.gov/*` and
+  `https://www.govotehamiltontn.gov/*`, and only for Identity Toolkit, Token
+  Service, Cloud Firestore and Cloud Storage. A new web address or a new
+  Google API in the page needs Nate to update the key's allowlist first.
+- Password emails go through the app's own Cloud Functions. Never use the
+  Firebase Console's "Reset password" button (it no longer works with the
+  key restriction); use the admin dashboard's **Send Password Email** card.
+- Sign-in is email and password only. No Google or pop-up sign-in.
+
 ## Files and Google Drive
 
 - Project files are not kept in Google Drive. They live under `C:\Projects`
@@ -101,9 +137,26 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
 - Drivers use phones in the field, so driver screens are mobile-first. Admin
   screens are used on desktop PCs.
 - Seal numbers are never sent to the browser; the `verifySeal` Cloud Function
-  checks them.
+  checks them. Real seals are Code 128 barcodes.
+- "Scan from Photo" was removed because it never worked reliably on phones.
+  Don't bring it back without Nate's OK.
 - Bump `CACHE_NAME` in `sw.js` whenever a cached frontend file changes.
 - Election CSV files are never committed (`*.csv` is git-ignored).
+
+## Product decisions (Nate)
+
+- Only one election is ever active at a time.
+- Drivers think in precinct names. Lists drivers pick from are sorted by
+  precinct name in natural order (Signal Mountain A before B, 2 before 10),
+  with places that have no precinct last.
+- Drivers work in trips: load what fits, deliver, come back. They build
+  their own load across delivery days and work it in their own order.
+- A stop counts as delivered only when a chain-of-custody record exists.
+  There is no hand "Mark delivered".
+- Drivers see each other's loads so nobody loads a stop already on another
+  truck. Taking a stop from another driver asks first but is allowed.
+- A driver's load is kept on their phone. Extend the existing "On truck"
+  picks rather than adding another list.
 - Backend tests: `cd functions && npm ci && npm test`.
 - To run the app locally, use the Firebase emulators as described in
   `README.md` (the "Local emulators" steps), never the live project.

@@ -9,3 +9,6 @@ functions/node_modules/
 
 # Credential and key backups: never commit
 *-backup-*.json
+
+# Private local rules (Nate's PC only)
+CLAUDE.local.md
