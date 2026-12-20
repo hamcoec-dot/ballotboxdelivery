@@ -29,13 +29,19 @@ credentials, keys or backups to it.
 - Real election data is live in the app's Firestore database and Storage.
   Do not clear, reset or delete any of it.
 - Never run the admin "Clear Test Data" feature (or the `clearTestData`
-  function) unless Nate has explicitly said to, in his own words.
+  function) unless Nate has explicitly said to, in his own words. For
+  reference: it refuses to run on or after election day (Eastern time); it
+  clears one election's deliveries, seal checks, lockouts and photos, saves
+  a backup first, and keeps the import and `admins`. Practice and real runs
+  share the same election ID (year and month of election day, e.g.
+  `2026-11`): practise with the real files, clear, then go live without
+  importing again.
 - Never use `firestore:delete --all-collections` or any bulk delete.
 - Keep the `admins` collection. Admins are managed in the Firebase Console
   only; the app never writes to it.
 - There is only one Firebase project, used for real data; there is no test
-  project. Local development and tests use the Firebase emulators and
-  synthetic data only.
+  project. It is on the paid Blaze plan. Local development and tests use the
+  Firebase emulators and synthetic data only.
 
 ## Roles
 
@@ -74,11 +80,15 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
 - For any script with a preview mode, the Builder posts the preview and waits
   for the Reviewer's OK before running it for real (`--run`).
 - Logs from live runs are saved to the project's shared files.
-- Deploys (`firebase deploy`, Google Cloud, Auth and API key configuration
-  changes) are run by Nate himself on his own computer. Claude Code there is
-  blocked from production deploys and live configuration writes, so give
-  Nate the exact command instead. Use `npx firebase-tools`, not a global
-  `firebase` command.
+- Deploys and Google Cloud, Auth or API key configuration changes are run by
+  Nate himself on his own computer. Claude Code there is blocked from
+  production deploys and live configuration writes, so give Nate the exact
+  command instead. The deploy command is
+  `npx firebase-tools deploy --only functions,firestore:rules` (or
+  `--only functions:<name>` for single functions). If the CLI login has
+  expired, Nate runs `npx firebase-tools login --reauth` in a browser.
+- Checks on the live site are done by Nate, or with his OK, and never touch
+  real records.
 - Read-only checks of Firebase or Google Cloud may run through a Remote
   Control session on Nate's computer.
 - Storage rules are not deployed with the CLI; Nate pastes them into the
@@ -142,6 +152,14 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
   Don't bring it back without Nate's OK.
 - Bump `CACHE_NAME` in `sw.js` whenever a cached frontend file changes.
 - Election CSV files are never committed (`*.csv` is git-ignored).
+- `.btn` in `style.css` sets `display` with `!important`, so
+  `el.style.display = 'none'` does nothing on buttons. Hide buttons (and
+  other elements) with the `hidden` attribute.
+- Drivers cannot read `deliveries` (admins only). Shared status between
+  drivers comes from `elections/{eid}/stop_status`.
+- Backend tests: `cd functions && npm ci && npm test`.
+- To run the app locally, use the Firebase emulators as described in
+  `README.md` (the "Local emulators" steps), never the live project.
 
 ## Product decisions (Nate)
 
@@ -157,6 +175,3 @@ it starts (project thread titles begin with "Builder:", "Reviewer:" or
   truck. Taking a stop from another driver asks first but is allowed.
 - A driver's load is kept on their phone. Extend the existing "On truck"
   picks rather than adding another list.
-- Backend tests: `cd functions && npm ci && npm test`.
-- To run the app locally, use the Firebase emulators as described in
-  `README.md` (the "Local emulators" steps), never the live project.
